@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MN / IgAN / Other — Diagnostic Calculator</title>
+<style>
+  :root{
+    --ink:#22262c; --muted:#5b6470; --line:#e2e8ee; --bg:#f5f7f9; --card:#ffffff;
+    --train:#3b5266; --sage:#54654f; --hi:#8a6152; --red:#c0392b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+       -webkit-font-smoothing:antialiased;}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:18px 20px 14px;}
+  header .wrap{max-width:1040px;margin:0 auto;}
+  h1{margin:0 0 4px;font-size:19px;letter-spacing:.2px;color:var(--train);}
+  .sub{font-size:12.5px;color:var(--muted);}
+  main{max-width:1040px;margin:0 auto;padding:18px 20px 40px;
+       display:grid;grid-template-columns:1.05fr .95fr;gap:16px;}
+  @media(max-width:820px){main{grid-template-columns:1fr;}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 16px 12px;}
+  .card h2{margin:0 0 12px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:600;}
+  .field{margin-bottom:14px;}
+  .field .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+  .field label{font-size:13px;color:var(--ink);}
+  .field .val{font-size:13.5px;font-weight:600;color:var(--train);}
+  input[type=range]{width:100%;margin:7px 0 0;accent-color:#e4572e;height:22px;}
+  input[type=number]{width:88px;padding:5px 7px;border:1px solid var(--line);border-radius:7px;
+                     font-size:13px;color:var(--ink);text-align:right;}
+  select{padding:6px 9px;border:1px solid var(--line);border-radius:7px;font-size:13px;}
+  .big{background:#f4f8f3;border:1px solid #cbdcc7;border-radius:12px;padding:16px 16px 12px;margin-bottom:12px;}
+  .big .lab{font-size:12px;color:var(--muted);margin-bottom:2px;}
+  .big .num{font-size:44px;line-height:1.05;font-weight:700;color:var(--sage);letter-spacing:-1px;}
+  .big .tag{display:inline-block;margin-top:8px;font-size:11.5px;padding:3px 9px;border-radius:999px;}
+  .tag.above{background:#fbe9e6;color:#a5352a;}
+  .tag.below{background:#eaf0e8;color:#3f5539;}
+  .mods{margin-top:4px;}
+  .mod{display:grid;grid-template-columns:52px 1fr 46px;align-items:center;gap:8px;margin:9px 0;}
+  .mod .name{font-size:12.5px;color:var(--ink);}
+  .mod .p{font-size:12.5px;font-weight:600;text-align:right;}
+  .bar{height:7px;background:#eef2f5;border-radius:999px;position:relative;overflow:hidden;}
+  .bar > i{position:absolute;left:0;top:0;bottom:0;background:var(--sage);border-radius:999px;transition:width .18s;}
+  .bar > b{position:absolute;top:-2px;bottom:-2px;width:1.5px;background:var(--hi);}
+  .call{margin-top:12px;padding:11px 13px;border-radius:10px;background:#f7f4f1;border:1px solid #e6dbd2;
+        font-size:13px;color:#5a463c;}
+  .call b{color:#8a6152;}
+  .btns{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;}
+  button{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);
+         padding:7px 12px;border-radius:8px;font-size:12.5px;}
+  button.primary{background:var(--train);border-color:var(--train);color:#fff;}
+  footer{max-width:1040px;margin:0 auto;padding:0 20px 30px;font-size:11.5px;color:var(--muted);line-height:1.6;}
+  .hint{font-size:11.5px;color:#8a9199;margin-top:6px;}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>MN / IgAN / Other — Diagnostic Calculator</h1>
+    <div class="sub">Six-predictor logistic models · one-versus-one decomposition · cut-offs frozen from the training cohort</div>
+  </div>
+</header>
+
+<main>
+  <!-- ===== 输入 ===== -->
+  <section class="card">
+    <h2>Patient inputs</h2>
+
+    <div class="field">
+      <div class="row"><label for="r_pla2r">anti-PLA2R (RU/mL)</label><span class="val" id="v_pla2r">4.0</span></div>
+      <input id="r_pla2r" type="range" min="0" max="200" step="0.5" value="4">
+    </div>
+
+    <div class="field">
+      <div class="row"><label for="n_age">Age (years)</label><input id="n_age" type="number" min="18" max="90" step="1" value="46"></div>
+      <input id="r_age" type="range" min="18" max="90" step="1" value="46">
+    </div>
+
+    <div class="field">
+      <div class="row"><label for="s_sex">Sex</label>
+        <select id="s_sex"><option value="1" selected>Male</option><option value="0">Female</option></select>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="row"><label for="r_alb">Albumin (g/L)</label><span class="val" id="v_alb">28.0</span></div>
+      <input id="r_alb" type="range" min="10" max="55" step="0.5" value="28">
+    </div>
+
+    <div class="field">
+      <div class="row"><label for="r_egfr">eGFR (mL/min/1.73 m²)</label><span class="val" id="v_egfr">82</span></div>
+      <input id="r_egfr" type="range" min="5" max="160" step="1" value="82">
+    </div>
+
+    <div class="field">
+      <div class="row"><label for="r_iga">IgA (g/L)</label><span class="val" id="v_iga">3.10</span></div>
+      <input id="r_iga" type="range" min="0.3" max="8" step="0.05" value="3.1">
+    </div>
+
+    <div class="btns">
+      <button class="primary" onclick="resetCase()">Reset</button>
+      <button onclick="loadExample()">Example case</button>
+    </div>
+    <div class="hint">Missing values are imputed with training-cohort medians.</div>
+  </section>
+
+  <!-- ===== 结果 ===== -->
+  <section class="card">
+    <h2>Prediction</h2>
+
+    <div class="big">
+      <div class="lab">P(MN vs IgAN) · module D1</div>
+      <div class="num" id="p1">—</div>
+      <div class="tag" id="tag1">—</div>
+    </div>
+
+    <div class="mods">
+      <div class="mod">
+        <span class="name">D1 MN vs IgAN</span>
+        <span class="bar"><i id="b1" style="width:0%"></i><b style="left:35.7%"></b></span>
+        <span class="p" id="pp1">—</span>
+      </div>
+      <div class="mod">
+        <span class="name">D2 MN vs Other</span>
+        <span class="bar"><i id="b2" style="width:0%"></i><b style="left:59.9%"></b></span>
+        <span class="p" id="pp2">—</span>
+      </div>
+      <div class="mod">
+        <span class="name">D3 IgAN vs Other</span>
+        <span class="bar"><i id="b3" style="width:0%"></i><b style="left:65.3%"></b></span>
+        <span class="p" id="pp3">—</span>
+      </div>
+    </div>
+    <div class="hint">Vertical lines mark the frozen Youden cut-offs (0.357 / 0.599 / 0.653).</div>
+
+    <div class="call" id="call">—</div>
+  </section>
+</main>
+
+<footer>
+  Research tool for clinicians; not a substitute for histological diagnosis. Models were fitted in the training cohort
+  (Center 1, 2019–2021) and applied without re-estimation to the internal temporal and external validation cohorts.
+  Anti-PLA2R in RU/mL, albumin in g/L, IgA in g/L, eGFR by the 2021 CKD-EPI creatinine equation.
+</footer>
+
+<script>
+/* ===== 模型（训练队列拟合，系数固定） ===== */
+const MODELS = {
+  D1:{b0:-3.616960580276719,b:{PLA2R:0.7152977836007112,Age:0.10152630306486445,Sex:0.6194345093479203,
+      ALB:-0.11427503549172018,eGFR:-0.0+0.03792418807530405,IgA:-1.0951755874731621},cut:0.357},
+  D2:{b0:-7.206838652917048,b:{PLA2R:0.09006320970477816,Age:0.07875839012255952,Sex:0.560350212035382,
+      ALB:-0.005046232416634959,eGFR:0.03613022774620348,IgA:-0.1751585174609842},cut:0.599},
+  D3:{b0:-3.988962650938988,b:{Age:-0.03714570312108887,Sex:-0.27702497578543656,ALB:0.12354462983489746,
+      eGFR:0.00022414689531963486,IgA:0.7243023860221052},cut:0.653}
+};
+const EX={PLA2R:4.0,Age:46,Sex:1,ALB:28,eGFR:82,IgA:3.10};
+const RESET={PLA2R:1.2,Age:39,Sex:1,ALB:33.5,eGFR:91,IgA:2.46};
+
+const $=id=>document.getElementById(id);
+function readInputs(){
+  return {
+    PLA2R:+$('r_pla2r').value, Age:+$('r_age').value, Sex:+$('s_sex').value,
+    ALB:+$('r_alb').value, eGFR:+$('r_egfr').value, IgA:+$('r_iga').value
+  };
+}
+function lp(m,x){let s=m.b0;for(const k in m.b){s+=m.b[k]*x[k];}return s;}
+function sig(z){return 1/(1+Math.exp(-z));}
+
+function render(){
+  const x=readInputs();
+  $('v_pla2r').textContent=x.PLA2R.toFixed(1);
+  $('v_alb').textContent=x.ALB.toFixed(1);
+  $('v_egfr').textContent=x.eGFR.toFixed(0);
+  $('v_iga').textContent=x.IgA.toFixed(2);
+
+  const p={D1:sig(lp(MODELS.D1,x)),D2:sig(lp(MODELS.D2,x)),D3:sig(lp(MODELS.D3,x))};
+
+  $('p1').textContent=(100*p.D1).toFixed(1)+'%';
+  const t=$('tag1');
+  if(p.D1>=MODELS.D1.cut){t.className='tag above';t.textContent='above cut-off 0.357 → MN favoured';}
+  else{t.className='tag below';t.textContent='below cut-off 0.357 → IgAN favoured';}
+
+  [['b1','pp1','D1'],['b2','pp2','D2'],['b3','pp3','D3']].forEach(([b,pp,k])=>{
+    $(b).style.width=(100*p[k]).toFixed(1)+'%';
+    $(pp).textContent=p[k].toFixed(2);
+  });
+
+  /* OVO 多数投票 */
+  const vote={MN:0,IgAN:0,Other:0};
+  (p.D1>=MODELS.D1.cut)?vote.MN++:vote.IgAN++;
+  (p.D2>=MODELS.D2.cut)?vote.MN++:vote.Other++;
+  (p.D3>=MODELS.D3.cut)?vote.IgAN++:vote.Other++;
+  let best='MN',bestn=-1,tie=false;
+  for(const k in vote){if(vote[k]>bestn){best=k;bestn=vote[k];tie=false;}else if(vote[k]===bestn){tie=true;}}
+  const cls = tie ? 'no majority (tie)' : best;
+  $('call').innerHTML='One-versus-one vote: <b>MN '+vote.MN+' · IgAN '+vote.IgAN+' · Other '+vote.Other+
+    '</b> → suggested category: <b>'+cls+'</b>';
+}
+
+/* 绑定 */
+['r_pla2r','r_alb','r_egfr','r_iga','r_age'].forEach(id=>$(id).addEventListener('input',render));
+$('n_age').addEventListener('input',e=>{$('r_age').value=e.target.value;render();});
+$('r_age').addEventListener('input',e=>{$('n_age').value=e.target.value;});
+$('s_sex').addEventListener('change',render);
+
+function apply(x){
+  $('r_pla2r').value=x.PLA2R; $('r_age').value=x.Age; $('n_age').value=x.Age;
+  $('s_sex').value=String(x.Sex); $('r_alb').value=x.ALB; $('r_egfr').value=x.eGFR; $('r_iga').value=x.IgA;
+  render();
+}
+function resetCase(){apply(RESET);}
+function loadExample(){apply(EX);}
+
+render();
+</script>
+</body>
+</html>
